@@ -12,21 +12,16 @@ class $modify(AutoDecoratorEditorUI, EditorUI) {
         }
 
         if (m_deselectBtn) {
+            auto label = CCLabelBMFont::create("AUTO", "bigFont.fnt");
+            label->setScale(0.45f);
+
             auto sprite = CCSprite::createWithSpriteFrameName(
                 "GJ_button_01.png"
             );
 
             if (sprite) {
-                auto label = CCLabelBMFont::create(
-                    "AUTO",
-                    "bigFont.fnt"
-                );
-
-                label->setScale(0.45f);
+                label->setPosition(sprite->getContentSize() / 2);
                 sprite->addChild(label);
-                label->setPosition(
-                    sprite->getContentSize() / 2
-                );
 
                 auto button = CCMenuItemSpriteExtra::create(
                     sprite,
@@ -35,11 +30,12 @@ class $modify(AutoDecoratorEditorUI, EditorUI) {
                 );
 
                 auto menu = m_deselectBtn->getParent();
-
                 menu->addChild(button);
+
                 button->setPosition(
                     m_deselectBtn->getPosition() + ccp(0, -45)
                 );
+
                 button->setID("auto-decorator-button"_spr);
             }
         }
@@ -47,11 +43,64 @@ class $modify(AutoDecoratorEditorUI, EditorUI) {
         return true;
     }
 
-    void onAutoDecorator(CCObject*) {
+    void saveStyle(std::string style) {
+        Mod::get()->setSavedValue<std::string>(
+            "selected-style",
+            style
+        );
+
         FLAlertLayer::create(
             "AutoDecorator",
-            "Welcome! Decoration styles are coming soon.",
+            ("Selected style: <cy>" + style + "</c>").c_str(),
             "OK"
         )->show();
+    }
+
+    void chooseLastStyles() {
+        geode::createQuickPopup(
+            "AutoDecorator",
+            "Choose a style:",
+            "Cyber",
+            "Minimal",
+            [this](FLAlertLayer*, bool btn2) {
+                if (btn2) {
+                    saveStyle("Minimal");
+                } else {
+                    saveStyle("Cyber");
+                }
+            }
+        );
+    }
+
+    void chooseMoreStyles() {
+        geode::createQuickPopup(
+            "AutoDecorator",
+            "Choose another style:",
+            "Modern",
+            "More",
+            [this](FLAlertLayer*, bool btn2) {
+                if (btn2) {
+                    chooseLastStyles();
+                } else {
+                    saveStyle("Modern");
+                }
+            }
+        );
+    }
+
+    void onAutoDecorator(CCObject*) {
+        geode::createQuickPopup(
+            "AUTO DECORATOR",
+            "Choose your decoration style:",
+            "Glow",
+            "More",
+            [this](FLAlertLayer*, bool btn2) {
+                if (btn2) {
+                    chooseMoreStyles();
+                } else {
+                    saveStyle("Glow");
+                }
+            }
+        );
     }
 };
