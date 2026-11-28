@@ -1,106 +1,46 @@
+// Agrega estos métodos dentro de la clase AutoDecoratorEditorUI
 
-#include <Geode/Geode.hpp>
-#include <Geode/modify/EditorUI.hpp>
+std::vector<int> getDecoIDs(std::string const& style) {
+    if (style == "Glow")    return {1, 2};
+    if (style == "Modern")  return {3, 4};
+    if (style == "Cyber")   return {5, 6};
+    if (style == "Minimal") return {7};
+    return {1};
+}
 
-using namespace geode::prelude;
+void decorateSelected(std::string const& style) {
+    if (!m_selectedObjects || m_selectedObjects->count() == 0) {
+        FLAlertLayer::create("AutoDecorator", "Primero selecciona objetos en el editor.", "OK")->show();
+        return;
+    }
 
-class $modify(AutoDecoratorEditorUI, EditorUI) {
+    auto ids = getDecoIDs(style);
+    size_t i = 0;
+    int added = 0;
 
-    bool init(LevelEditorLayer* editorLayer) {
-        if (!EditorUI::init(editorLayer)) {
-            return false;
+    CCObject* obj;
+    CCARRAY_FOREACH(m_selectedObjects, obj) {
+        auto target = static_cast<GameObject*>(obj);
+        CCPoint base = target->getPosition();
+
+        int id = ids[i % ids.size()];
+        i++;
+
+        auto deco = m_editorLayer->createObject(id, base + ccp(0, 30));
+        if (deco) {
+            m_editorLayer->addToSection(deco);
+            added++;
         }
-
-        if (m_deselectBtn) {
-            auto label = CCLabelBMFont::create("AUTO", "bigFont.fnt");
-            label->setScale(0.45f);
-
-            auto sprite = CCSprite::createWithSpriteFrameName(
-                "GJ_button_01.png"
-            );
-
-            if (sprite) {
-                label->setPosition(sprite->getContentSize() / 2);
-                sprite->addChild(label);
-
-                auto button = CCMenuItemSpriteExtra::create(
-                    sprite,
-                    this,
-                    menu_selector(AutoDecoratorEditorUI::onAutoDecorator)
-                );
-
-                auto menu = m_deselectBtn->getParent();
-                menu->addChild(button);
-
-                button->setPosition(
-                    m_deselectBtn->getPosition() + ccp(0, -45)
-                );
-
-                button->setID("auto-decorator-button"_spr);
-            }
-        }
-
-        return true;
     }
 
-    void saveStyle(std::string style) {
-        Mod::get()->setSavedValue<std::string>(
-            "selected-style",
-            style
-        );
+    FLAlertLayer::create(
+        "AutoDecorator",
+        ("Decoraciones agregadas: <cy>" + std::to_string(added) + "</c>").c_str(),
+        "OK"
+    )->show();
+}
 
-        FLAlertLayer::create(
-            "AutoDecorator",
-            ("Selected style: <cy>" + style + "</c>").c_str(),
-            "OK"
-        )->show();
-    }
-
-    void chooseLastStyles() {
-        geode::createQuickPopup(
-            "AutoDecorator",
-            "Choose a style:",
-            "Cyber",
-            "Minimal",
-            [this](FLAlertLayer*, bool btn2) {
-                if (btn2) {
-                    saveStyle("Minimal");
-                } else {
-                    saveStyle("Cyber");
-                }
-            }
-        );
-    }
-
-    void chooseMoreStyles() {
-        geode::createQuickPopup(
-            "AutoDecorator",
-            "Choose another style:",
-            "Modern",
-            "More",
-            [this](FLAlertLayer*, bool btn2) {
-                if (btn2) {
-                    chooseLastStyles();
-                } else {
-                    saveStyle("Modern");
-                }
-            }
-        );
-    }
-
-    void onAutoDecorator(CCObject*) {
-        geode::createQuickPopup(
-            "AUTO DECORATOR",
-            "Choose your decoration style:",
-            "Glow",
-            "More",
-            [this](FLAlertLayer*, bool btn2) {
-                if (btn2) {
-                    chooseMoreStyles();
-                } else {
-                    saveStyle("Glow");
-                }
-            }
-        );
-    }
-};
+void saveStyle(std::string style) {
+    Mod::get()->setSavedValue<std::string>("selected-style", style);
+    decorateSelected(style);
+}
