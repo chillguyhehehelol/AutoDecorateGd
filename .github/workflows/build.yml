@@ -1,0 +1,23 @@
+
+name: Build AutoDecorator
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build Android ARM64
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Build Geode mod
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          sdk: given
+          target: Android64
+          combine: true
+          
